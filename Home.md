@@ -79,8 +79,11 @@ Date:   Wed Nov 20 12:46:14 2024 -0500
     commit c25b2ae13603 ("bpf: Replace PTR_TO_XXX_OR_NULL with PTR_TO_XXX | PTR_MAYBE_NULL")
 ```
 
-### Development 
+## Development 
 We do not require a specific methodology for development setting up a PC or VM, however internally we do prioritize the cloud-images for ease of "resetting" the VM if something goes wrong during testing.  More will be added to this table as they become available.
+
+> [!WARNING]
+> If the way the Rocky base images are set up if you do a `dnf update` you'll upgrade the whole thing to the tip of Rocky X.Y that is the newest version.
 
 | Name (Distro Version) | Kernel Version Forked | Branch | Cloud Image Location | Additional Notes |
 | --------------------- | --------------------- | ------ | -------------------- | ---------------- |
@@ -94,6 +97,61 @@ We do not require a specific methodology for development setting up a PC or VM, 
 | Rocky LTS 9.2 RealTime | kernel-rt-5.14.0-284.30.1.rt14.315.el9_2 | [ciqlts9_2-rt](https://github.com/ctrliq/kernel-src-tree/tree/ciqlts9_2-rt) |  https://download.rockylinux.org/vault/rocky/9.2/images/x86_64/Rocky-9-GenericCloud-Base-9.2-20230513.0.x86_64.qcow2 https://download.rockylinux.org/vault/rocky/9.2/images/x86_64/ | You'll have to enable RT kernel inside the VM |
 | FIPS 9 Compliant | `kernel-5.14.0-284.30.1.el9_2` | [fips-9-compliant/5.14.0-284.30.1](https://github.com/ctrliq/kernel-src-tree/tree/fips-9-compliant/5.14.0-284.30.1) | https://download.rockylinux.org/vault/rocky/9.2/images/x86_64/Rocky-9-GenericCloud-Base-9.2-20230513.0.x86_64.qcow2 https://download.rockylinux.org/vault/rocky/9.2/images/x86_64/ | Note: There are no public repos for this kernel |
 
+### PIN Image to Vault or LTS
+To make sure that the VM does accidentally update beyond what is expected for the development of a forked version the developer needs to PIN the to a VAULT or LTS.  This will ensure that on any accidental `dnf update` that the developer does not have to rebuild their development / test VM.
+
+#### PIN to Vault
+This method PINs the repos to the vault of Rocky (RESF) or CentOS depending on the particular release being developed for.
+
+You will want to add this to a `cloud-init`, `anisble`, etc setup script that runs BEFORE a `dnf update`.  What this does is for every enabled `mirrorlist` so `[repo]` that is not commented out with a baseurl commented on the next line.  This will comment out the `mirrorlist` line and remove comment from the `baseurl` line that is using the `releasever` and `contentdir` dnf variables set earlier to find the correct location.
+
+```
+# echo "<dist X.y version>" > /etc/dnf/vars/releasever
+# echo "9.2" > /etc/dnf/vars/releasever
+# echo "8.8" > /etc/dnf/vars/releasever
+
+echo "8.6" > /etc/dnf/vars/releasever
+echo "vault/rocky" > /etc/dnf/vars/contentdir
+
+pushd /etc/yum.repos.d/
+ls *.repo | while read line; do echo $line; awk -i inplace '{ if(/^mirrorlist/){print "#"$0; getline; print substr($0,2,length($0)-1)}else{print$0}}'  $line; done
+popd
+
+dnf -y update
+```
+#### Example of it running with `cloud-init`
+Snip from coud-init
+```
+    3  - echo "8.6" > /etc/dnf/vars/releasever
+    2  - echo "vault/rocky" > /etc/dnf/vars/contentdir
+    1  - pushd /etc/yum.repos.d/
+  30   - ls *.repo | while read line; do echo $line; awk -i inplace '{ if(/^mirrorlist/){print "#"$0; getline; print substr($0,2,length($0)-1)}else{print$0}}'  $line; done
+    1  - popd
+    2  - dnf -y update
+```
+Cloud-init console
+```
+[   13.050019] cloud-init[2475]:  tzdata                       noarch  2022f-1.el8                                baseos     468 k
+[   13.051098] cloud-init[2475]:  vim-minimal                  x86_64  2:8.0.1763-19.el8_6.4                      baseos     574 k
+[   13.052167] cloud-init[2475]:  zlib                         x86_64  1.2.11-19.el8_6                            baseos     102 k
+[   13.053202] cloud-init[2475]: Installing dependencies:
+[   13.053684] cloud-init[2475]:  grub2-tools-efi              x86_64  1:2.02-123.el8_6.8.rocky.0.2               baseos     476 k
+[   13.054744] cloud-init[2475]:  kernel-core                  x86_64  4.18.0-372.32.1.el8_6                      baseos      40 M
+[   13.055810] cloud-init[2475]:  kernel-modules               x86_64  4.18.0-372.32.1.el8_6                      baseos      32 M
+[   13.056914] cloud-init[2475]:  linux-firmware               noarch  20220210-108.git6342082c.el8_6             baseos     196 M
+[   13.058038] cloud-init[2475]: Transaction Summary
+[   13.058525] cloud-init[2475]: =================================================================================================
+[   13.059598] cloud-init[2475]: Install   5 Packages
+[   13.060067] cloud-init[2475]: Upgrade  79 Packages
+[   13.060521] cloud-init[2475]: Total download size: 406 M
+[   13.061006] cloud-init[2475]: Downloading Packages:
+```
+
+#### LTS Pin
+This is required for FIPS and have a VM that is as close as possible to the LTS being developed against.  If you're apart of a company that has a Rocky LTS subscription please reach out to your leadership to figure out how to get access to the CIQ ROCKY LTS repos.
+
+If you would like to gain your own LTS subscription for you or your organization please reach-out here: https://ciq.com/services/long-term-support/
+ 
 ### Testing and Evidence
 We have been making judicious use of kernel-selftests, however as it stands currently we do not have them integrated into `github` actions.
 
