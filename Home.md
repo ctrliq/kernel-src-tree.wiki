@@ -79,6 +79,21 @@ Date:   Wed Nov 20 12:46:14 2024 -0500
     commit c25b2ae13603 ("bpf: Replace PTR_TO_XXX_OR_NULL with PTR_TO_XXX | PTR_MAYBE_NULL")
 ```
 
+### Development 
+We do not require a specific methodology for development setting up a PC or VM, however internally we do prioritize the cloud-images for ease of "resetting" the VM if something goes wrong during testing.  More will be added to this table as they become available.
+
+| Name (Distro Version) | Kernel Version Forked | Branch | Cloud Image Location | Additional Notes |
+| --------------------- | --------------------- | ------ | -------------------- | ---------------- |
+| CentOS Bridge (CBR) ie CentOS 7.9 | `kernel-3.10.0-1160.119.1.el7` | [ciqcbr7_9](https://github.com/ctrliq/kernel-src-tree/tree/ciqcbr7_9) | https://cloud.centos.org/centos/7/images/CentOS-7-x86_64-GenericCloud.qcow2 https://cloud.centos.org/centos/7/images/?C=M;O=D | |
+| Rocky LTS 8.6 | `kernel-4.18.0-372.32.1.el8_6` | [ciqlts8_6](https://github.com/ctrliq/kernel-src-tree/tree/ciqlts8_6) | https://download.rockylinux.org/vault/rocky/8.6/images/Rocky-8-GenericCloud-8.6.20220702.0.x86_64.qcow2 https://download.rockylinux.org/vault/rocky/8.6/images/ | |
+| Rocky LTS 8.6 - RealTime | `kernel-rt-4.18.0-372.32.1.rt7.189.el8_6` | [ciqlts8_6-rt](https://github.com/ctrliq/kernel-src-tree/tree/ciqlts8_6-rt) | https://download.rockylinux.org/vault/rocky/8.6/images/Rocky-8-GenericCloud-8.6.20220702.0.x86_64.qcow2 https://download.rockylinux.org/vault/rocky/8.6/images/ | |
+| FIPS 8 Legacy Compliant (non-certified) | `kernel-4.18.0-425.13.1` | [fips-legacy-8-compliant/4.18.0-425.13.1](https://github.com/ctrliq/kernel-src-tree/tree/fips-legacy-8-compliant/4.18.0-425.13.1) | Note its based off 8.6 but uses the 8.7 there are no public repos for this kernel |
+| Rocky LTS 8.8 | `kernel-4.18.0-477.27.1.el8_8` | [rocky8_8-rt](https://github.com/ctrliq/kernel-src-tree/tree/rocky8_8-rt) | https://download.rockylinux.org/vault/rocky/8.8/images/x86_64/Rocky-8-GenericCloud-Base-8.8-20230518.0.x86_64.qcow2 https://download.rockylinux.org/vault/rocky/8.8/images/x86_64/ | You'll have to enable RT kernel inside the VM |
+| Rocky LTS 8.8 RealTime | `kernel-rt-4.18.0-477.27.1.rt7.290.el8_8` |  [ciqlts8_8-rt](https://github.com/ctrliq/kernel-src-tree/tree/ciqlts8_8-rt) | [rocky8_8-rt](https://github.com/ctrliq/kernel-src-tree/tree/rocky8_8-rt) | https://download.rockylinux.org/vault/rocky/8.8/images/x86_64/Rocky-8-GenericCloud-Base-8.8-20230518.0.x86_64.qcow2 https://download.rockylinux.org/vault/rocky/8.8/images/x86_64/ | You'll have to enable RT kernel inside the VM | 
+| Rocky LTS 9.2 | `kernel-5.14.0-284.30.1.el9_2` | [ciqlts9_2](https://github.com/ctrliq/kernel-src-tree/tree/ciqlts9_2) | https://download.rockylinux.org/vault/rocky/9.2/images/x86_64/Rocky-9-GenericCloud-Base-9.2-20230513.0.x86_64.qcow2 https://download.rockylinux.org/vault/rocky/9.2/images/x86_64/ | |
+| Rocky LTS 9.2 RealTime | kernel-rt-5.14.0-284.30.1.rt14.315.el9_2 | [ciqlts9_2-rt](https://github.com/ctrliq/kernel-src-tree/tree/ciqlts9_2-rt) |  https://download.rockylinux.org/vault/rocky/9.2/images/x86_64/Rocky-9-GenericCloud-Base-9.2-20230513.0.x86_64.qcow2 https://download.rockylinux.org/vault/rocky/9.2/images/x86_64/ | You'll have to enable RT kernel inside the VM |
+| FIPS 9 Compliant | `kernel-5.14.0-284.30.1.el9_2` | [fips-9-compliant/5.14.0-284.30.1](https://github.com/ctrliq/kernel-src-tree/tree/fips-9-compliant/5.14.0-284.30.1) | https://download.rockylinux.org/vault/rocky/9.2/images/x86_64/Rocky-9-GenericCloud-Base-9.2-20230513.0.x86_64.qcow2 https://download.rockylinux.org/vault/rocky/9.2/images/x86_64/ | Note: There are no public repos for this kernel |
+
 ### Testing and Evidence
 We have been making judicious use of kernel-selftests, however as it stands currently we do not have them integrated into `github` actions.
 
