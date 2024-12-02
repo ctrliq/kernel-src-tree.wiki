@@ -98,7 +98,7 @@ We do not require a specific methodology for development setting up a PC or VM, 
 | FIPS 9 Compliant | `kernel-5.14.0-284.30.1.el9_2` | [fips-9-compliant/5.14.0-284.30.1](https://github.com/ctrliq/kernel-src-tree/tree/fips-9-compliant/5.14.0-284.30.1) | https://download.rockylinux.org/vault/rocky/9.2/images/x86_64/Rocky-9-GenericCloud-Base-9.2-20230513.0.x86_64.qcow2 https://download.rockylinux.org/vault/rocky/9.2/images/x86_64/ | Note: There are no public repos for this kernel |
 
 ### PIN Image to Vault or LTS
-To make sure that the VM does accidentally update beyond what is expected for the development of a forked version the developer needs to PIN the to a VAULT or LTS.  This will ensure that on any accidental `dnf update` that the developer does not have to rebuild their development / test VM.
+To make sure that the VM does accidentally update beyond what is expected for the development of a forked version the developer needs to PIN the repo to a VAULT or LTS.  This will ensure that on any accidental `dnf update` that the developer does not have to rebuild their development / test VM.
 
 #### PIN to Vault
 This method PINs the repos to the vault of Rocky (RESF) or CentOS depending on the particular release being developed for.
