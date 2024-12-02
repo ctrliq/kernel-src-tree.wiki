@@ -6,6 +6,14 @@ This is a multi branch tree with all of CIQ's kernels we maintain from our Rocky
 ## Contributing
 We would like to invite anyone who wishes to help out to contribute but there are a couple of asks to start.
 
+### Basic Check List
+- [ ] Commit Message Requirements
+- [ ] Built against Vault/LTS Environment
+- [ ] kABI Check Passed, where Valid (Pre 9.4 RT does not have kABI stability)
+- [ ] Boot Test
+- [ ] Kernel SelfTest results
+- [ ] Additional Tests as determined relevant
+
 ### Commit Message Requirements
 We have a couple of pieces of internal tooling for the moment to make sure we integrate all our changes into a more traditional `Dist-git` model which is cloned to here: [CIQ LTS DIST GIT](https://github.com/ciq-rocky-lts/kernel)
 
@@ -79,7 +87,7 @@ Date:   Wed Nov 20 12:46:14 2024 -0500
     commit c25b2ae13603 ("bpf: Replace PTR_TO_XXX_OR_NULL with PTR_TO_XXX | PTR_MAYBE_NULL")
 ```
 
-## Development 
+## Development Setup
 We do not require a specific methodology for development setting up a PC or VM, however internally we do prioritize the cloud-images for ease of "resetting" the VM if something goes wrong during testing.  More will be added to this table as they become available.
 
 > [!WARNING]
@@ -151,6 +159,99 @@ Cloud-init console
 This is required for FIPS and have a VM that is as close as possible to the LTS being developed against.  If you're apart of a company that has a Rocky LTS subscription please reach out to your leadership to figure out how to get access to the CIQ ROCKY LTS repos.
 
 If you would like to gain your own LTS subscription for you or your organization please reach-out here: https://ciq.com/services/long-term-support/
+
+### Required Installation
+TBD, we have this is a bunch of internal cloud-init YMLs but need to validate that all the installs are correct and up to date.
+
+## Building with Make
+With the `kernel-src-tree` accessible to your VM and a branch created off its HEAD then you should be ready to build.
+
+### Assumed structure
+In the following sections we're going to assume you have the code set up locally with the following structure 
+
+```
+<workdir>/kernel-src-tree
+<workdir>/kernel-dist-git
+```
+
+For `kernel-dist-git` do the following in `<workdir>`
+```
+git clone https://github.com/ciq-rocky-lts/kernel.git kernel-dist-git
+```
+
+### General Make process
+From the `kernel-src-git` directory
+
+```
+BRANCH=$(git branch | grep \* | cut -d ' ' -f2)
+
+make mrproper
+
+ARCH=$(uname -m)
+VERSION=$(uname -r | cut -d '-' -f1)
+cp -v configs/kernel-${VERSION}-${ARCH}.config .config
+
+
+sed -i_bak "s/CONFIG_LOCALVERSION=\"\"/CONFIG_LOCALVERSION=\"-${BRANCH}\"/g" .config
+grep "CONFIG_LOCALVERSION=" .config  
+
+make olddefconfig
+make -j$(nproc)
+```
+
+### Make Modules
+```
+sudo INSTALL_MOD_STRIP=1 make modules_install
+```
+
+### Check kABI
+From here this is where you'll use the `kernel-dist-git`. Make sure to checkout the correct `el-X.y` branch that corresponds to the `ciqltsX_y` that the work is based.
+Note: this step can be skipped for Real Time kernels on 8.6, 8.8, 8.10, 9.2
+```
+../kernel-dist-git/SOURCES/check-kabi -k ../kernel-dist-git/SOURCES/Module.kabi_${ARCH} -s Module.symvers
+```
+
+### Install 
+```
+sudo make install
+```
+
+### GRUB Install
+This is can be incredibly frustrating, we won't define the tools used here get to the system to boot a system.
+
+This below is a section of a larger build and reboot script that we have been using internally since we've found normal actions sometimes don't do what we want so we set all the known ways of doing this.
+```
+GRUB_INFO=$(sudo grubby --info=ALL | grep -E "^kernel|^index")
+
+AWK_RES=$(awk -F '=' -v INDEX=0 -v KERNEL="" -v FINAL_INDEX=0 -v BRANCH="${BRANCH}" \
+    '{if ($2 ~/^[0-9]+$/) {INDEX=$2}} {if ($2 ~BRANCH) {KERNEL=$2; FINAL_INDEX=INDEX}} END {print FINAL_INDEX"  "KERNEL}' \
+    <<< "${GRUB_INFO}")
+if [ $? -ne 0 ]; then
+    echo "Error: awk failed"
+    exit 1
+fi
+read -r INDEX KERNEL <<< "${AWK_RES}"
+
+KERNEL=$(echo ${KERNEL} | sed 's/\"//g')
+
+echo "Setting Default Kernel to ${KERNEL} and Index to ${INDEX}"
+sudo grubby --set-default-index=${INDEX}
+if [ $? -ne 0 ]; then
+    echo "Error: grubby failed"
+    exit 1
+fi
+sudo grubby --set-default=${KERNEL}
+if [ $? -ne 0 ]; then
+    echo "Error: grubby failed"
+    exit 1
+fi
+sudo grub2-mkconfig -o /boot/grub2/grub.cfg
+if [ $? -ne 0 ]; then
+    echo "Error: grub2-mkconfig failed"
+    exit 1
+fi
+
+```
  
 ## Testing and Evidence
 We have been making judicious use of kernel-selftests, however as it stands currently we do not have them integrated into `github` actions.
