@@ -252,7 +252,11 @@ if [ $? -ne 0 ]; then
 fi
 
 ```
- 
+
+### Putting it all together.
+Please see this page for the current script, like mentioned previously we will be working to make a `kernel-tools` repo available to enable more consistency. 
+https://github.com/ctrliq/kernel-src-tree/wiki/Kernel-Make,-KABI,-Install,-and-Reboot-script
+
 ## Testing and Evidence
 We have been making judicious use of kernel-selftests, however as it stands currently we do not have them integrated into `github` actions.
 
