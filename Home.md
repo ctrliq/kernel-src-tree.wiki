@@ -100,7 +100,7 @@ We do not require a specific methodology for development setting up a PC or VM, 
 | Rocky LTS 8.6 - RealTime | `kernel-rt-4.18.0-372.32.1.rt7.189.el8_6` | [ciqlts8_6-rt](https://github.com/ctrliq/kernel-src-tree/tree/ciqlts8_6-rt) | [r8.6 x86_64 qcow2](https://download.rockylinux.org/vault/rocky/8.6/images/Rocky-8-GenericCloud-8.6.20220702.0.x86_64.qcow2) [r8.6 images repo](https://download.rockylinux.org/vault/rocky/8.6/images/) | You'll have to enable RT kernel inside the VM |
 | FIPS 8 Legacy Compliant (non-certified) | `kernel-4.18.0-425.13.1` | [fips-legacy-8-compliant/4.18.0-425.13.1](https://github.com/ctrliq/kernel-src-tree/tree/fips-legacy-8-compliant/4.18.0-425.13.1) | Note its based off 8.6 but uses the 8.7 there are no public repos for this kernel |
 | Rocky LTS 8.8 | `kernel-4.18.0-477.27.1.el8_8` | [rocky8_8-rt](https://github.com/ctrliq/kernel-src-tree/tree/rocky8_8-rt) | [r8.8 x86_64 qcow2](https://download.rockylinux.org/vault/rocky/8.8/images/x86_64/Rocky-8-GenericCloud-Base-8.8-20230518.0.x86_64.qcow2) [r8.8 images repo](https://download.rockylinux.org/vault/rocky/8.8/images/x86_64/) | You'll have to enable RT kernel inside the VM |
-| Rocky LTS 8.8 RealTime | `kernel-rt-4.18.0-477.27.1.rt7.290.el8_8` |  [ciqlts8_8-rt](https://github.com/ctrliq/kernel-src-tree/tree/ciqlts8_8-rt) | `kernel-rt-4.18.0-477.27.1.rt7.290.el8_8` | [r8.8 x86_64 qcow2](https://download.rockylinux.org/vault/rocky/8.8/images/x86_64/Rocky-8-GenericCloud-Base-8.8-20230518.0.x86_64.qcow2) [r8.8 image repo](https://download.rockylinux.org/vault/rocky/8.8/images/x86_64/) | You'll have to enable RT kernel inside the VM | 
+| Rocky LTS 8.8 RealTime | `kernel-rt-4.18.0-477.27.1.rt7.290.el8_8` |  [ciqlts8_8-rt](https://github.com/ctrliq/kernel-src-tree/tree/ciqlts8_8-rt) | [r8.8 x86_64 qcow2](https://download.rockylinux.org/vault/rocky/8.8/images/x86_64/Rocky-8-GenericCloud-Base-8.8-20230518.0.x86_64.qcow2) [r8.8 image repo](https://download.rockylinux.org/vault/rocky/8.8/images/x86_64/) | You'll have to enable RT kernel inside the VM | 
 | Rocky LTS 9.2 | `kernel-5.14.0-284.30.1.el9_2` | [ciqlts9_2](https://github.com/ctrliq/kernel-src-tree/tree/ciqlts9_2) | [r9.2 x86_64 qcow2](https://download.rockylinux.org/vault/rocky/9.2/images/x86_64/Rocky-9-GenericCloud-Base-9.2-20230513.0.x86_64.qcow2) [r9.2 Images repo](https://download.rockylinux.org/vault/rocky/9.2/images/x86_64/) | |
 | Rocky LTS 9.2 RealTime | kernel-rt-5.14.0-284.30.1.rt14.315.el9_2 | [ciqlts9_2-rt](https://github.com/ctrliq/kernel-src-tree/tree/ciqlts9_2-rt) |  [r9.2 x86_64 qcow2](https://download.rockylinux.org/vault/rocky/9.2/images/x86_64/Rocky-9-GenericCloud-Base-9.2-20230513.0.x86_64.qcow2) [r9.2 Images repo](https://download.rockylinux.org/vault/rocky/9.2/images/x86_64/) | You'll have to enable RT kernel inside the VM |
 | FIPS 9 Compliant | `kernel-5.14.0-284.30.1.el9_2` | [fips-9-compliant/5.14.0-284.30.1](https://github.com/ctrliq/kernel-src-tree/tree/fips-9-compliant/5.14.0-284.30.1) |[r9.2 x86_64 qcow2](https://download.rockylinux.org/vault/rocky/9.2/images/x86_64/Rocky-9-GenericCloud-Base-9.2-20230513.0.x86_64.qcow2) [r9.2 Images repo](https://download.rockylinux.org/vault/rocky/9.2/images/x86_64/) | Note: There are no public repos for this kernel |
@@ -159,6 +159,13 @@ Cloud-init console
 This is required for FIPS and have a VM that is as close as possible to the LTS being developed against.  If you're apart of a company that has a Rocky LTS subscription please reach out to your leadership to figure out how to get access to the CIQ ROCKY LTS repos.
 
 If you would like to gain your own LTS subscription for you or your organization please reach-out here: https://ciq.com/services/long-term-support/
+
+### Real Time Kernel Enablement
+Only do this if you're going to use the real time kernel (yes you can use it as a build server)
+```
+dnf config-manager --set-enabled rt
+dnf install -y kernel-rt kernel-rt-devel
+```
 
 ### Required Installation
 TBD, we have this is a bunch of internal cloud-init YMLs but need to validate that all the installs are correct and up to date.
