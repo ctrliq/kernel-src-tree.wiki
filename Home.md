@@ -15,6 +15,31 @@ We would like to invite anyone who wishes to help out to contribute but there ar
 - [ ] Additional Tests as determined relevant
 
 ### Commit Message Requirements
+### TL;DR
+We have a tool `ciq-cherry-pick` located here in our companion tooling repo: https://github.com/ctrliq/kernel-src-tree-tools
+```
+[jmaple@devbox kernel-src-tree-tools]$ python3 ciq-cherry-pick.py --help
+CIQ custom cherry picker
+usage: ciq-cherry-pick.py [-h] [--sha SHA] [--ticket TICKET] [--ciq-tag CIQ_TAG]
+
+optional arguments:
+  -h, --help         show this help message and exit
+  --sha SHA          Taget SHA1 to cherry-pick
+  --ticket TICKET    Ticket associated to cherry-pick work
+  --ciq-tag CIQ_TAG  Tags for commit message <feature><-optional modifier> <identifier>.
+                     example: cve CVE-2022-45884 - A patch for a CVE Fix.
+                              cve-bf CVE-1974-0001 - A bug fix for a CVE currently being patched
+                              cve-pre CVE-1974-0001 - A pre-condition or dependency needed for the CVE
+                     Multiple tags are separated with a comma. ex: cve CVE-1974-0001, cve CVE-1974-0002
+```
+**EXAMPLE**
+This is for cherry-picking a commit for CVE-2024-1234 that is associated to ticket jira VULN-1234
+```
+$ python3 ../kernel-src-tree-tools/ciq-cherry-pick.py --ticket "VULN-168" --ciq-tag "cve CVE-2022-3565" 2568a7e0832ee30b0a351016d03062ab4e0e0a3f
+```
+
+
+### Original Background and explanation
 We have a couple of pieces of internal tooling for the moment to make sure we integrate all our changes into a more traditional `Dist-git` model which is cloned to here: [CIQ LTS DIST GIT](https://github.com/ciq-rocky-lts/kernel)
 
 We have tooling that uses `git cherry-pick -nsx <upstream sha>` underneath, which will create the engineer doing the backport the author of the commit.  We made this decision so that if someone adds any watcher and e-mailer program from the original authors from getting slammed we're restricting that to the participants in this kernel source tree.
@@ -95,15 +120,16 @@ We do not require a specific methodology for development setting up a PC or VM, 
 
 | Name (Distro Version) | Kernel Version Forked | Branch | Cloud Image Location | Additional Notes |
 | --------------------- | --------------------- | ------ | -------------------- | ---------------- |
-| CentOS Bridge (CBR) ie CentOS 7.9 | `kernel-3.10.0-1160.119.1.el7` | [ciqcbr7_9](https://github.com/ctrliq/kernel-src-tree/tree/ciqcbr7_9) | [c7.9 x86_64 qcow2](https://cloud.centos.org/centos/7/images/CentOS-7-x86_64-GenericCloud.qcow2)  [c7.9 images repo](https://cloud.centos.org/centos/7/images/?C=M;O=D) | |
-| Rocky LTS 8.6 | `kernel-4.18.0-372.32.1.el8_6` | [ciqlts8_6](https://github.com/ctrliq/kernel-src-tree/tree/ciqlts8_6) | [r8.6 x86_64 qcow2](https://download.rockylinux.org/vault/rocky/8.6/images/Rocky-8-GenericCloud-8.6.20220702.0.x86_64.qcow2) [r8.6 images repo](https://download.rockylinux.org/vault/rocky/8.6/images/) | |
-| Rocky LTS 8.6 - RealTime | `kernel-rt-4.18.0-372.32.1.rt7.189.el8_6` | [ciqlts8_6-rt](https://github.com/ctrliq/kernel-src-tree/tree/ciqlts8_6-rt) | [r8.6 x86_64 qcow2](https://download.rockylinux.org/vault/rocky/8.6/images/Rocky-8-GenericCloud-8.6.20220702.0.x86_64.qcow2) [r8.6 images repo](https://download.rockylinux.org/vault/rocky/8.6/images/) | You'll have to enable RT kernel inside the VM |
+| CentOS Bridge (CBR) ie CentOS 7.9 | `kernel-3.10.0-1160.119.1.el7` | [ciqcbr7_9](https://github.com/ctrliq/kernel-src-tree/tree/ciqcbr7_9) | [c7.9 x86_64 qcow2](https://cloud.centos.org/centos/7/images/CentOS-7-x86_64-GenericCloud.qcow2)<br>[c7.9 images repo](https://cloud.centos.org/centos/7/images/?C=M;O=D) | |
+| Rocky LTS 8.6 | `kernel-4.18.0-372.32.1.el8_6` | [ciqlts8_6](https://github.com/ctrliq/kernel-src-tree/tree/ciqlts8_6) | [r8.6 x86_64 qcow2](https://download.rockylinux.org/vault/rocky/8.6/images/Rocky-8-GenericCloud-8.6.20220702.0.x86_64.qcow2)<br>[r8.6 images repo](https://download.rockylinux.org/vault/rocky/8.6/images/) | |
+| Rocky LTS 8.6 - RealTime | `kernel-rt-4.18.0-372.32.1.rt7.189.el8_6` | [ciqlts8_6-rt](https://github.com/ctrliq/kernel-src-tree/tree/ciqlts8_6-rt) | [r8.6 x86_64 qcow2](https://download.rockylinux.org/vault/rocky/8.6/images/Rocky-8-GenericCloud-8.6.20220702.0.x86_64.qcow2)<br>[r8.6 images repo](https://download.rockylinux.org/vault/rocky/8.6/images/) | You'll have to enable RT kernel inside the VM |
 | FIPS 8 Legacy Compliant (non-certified) | `kernel-4.18.0-425.13.1` | [fips-legacy-8-compliant/4.18.0-425.13.1](https://github.com/ctrliq/kernel-src-tree/tree/fips-legacy-8-compliant/4.18.0-425.13.1) | Note its based off 8.6 but uses the 8.7 there are no public repos for this kernel |
-| Rocky LTS 8.8 | `kernel-4.18.0-477.27.1.el8_8` | [ciqlts8_8](https://github.com/ctrliq/kernel-src-tree/tree/ciqlts8_8) | [r8.8 x86_64 qcow2](https://download.rockylinux.org/vault/rocky/8.8/images/x86_64/Rocky-8-GenericCloud-Base-8.8-20230518.0.x86_64.qcow2) [r8.8 images repo](https://download.rockylinux.org/vault/rocky/8.8/images/x86_64/) | You'll have to enable RT kernel inside the VM |
-| Rocky LTS 8.8 RealTime | `kernel-rt-4.18.0-477.27.1.rt7.290.el8_8` |  [ciqlts8_8-rt](https://github.com/ctrliq/kernel-src-tree/tree/ciqlts8_8-rt) | [r8.8 x86_64 qcow2](https://download.rockylinux.org/vault/rocky/8.8/images/x86_64/Rocky-8-GenericCloud-Base-8.8-20230518.0.x86_64.qcow2) [r8.8 image repo](https://download.rockylinux.org/vault/rocky/8.8/images/x86_64/) | You'll have to enable RT kernel inside the VM | 
-| Rocky LTS 9.2 | `kernel-5.14.0-284.30.1.el9_2` | [ciqlts9_2](https://github.com/ctrliq/kernel-src-tree/tree/ciqlts9_2) | [r9.2 x86_64 qcow2](https://download.rockylinux.org/vault/rocky/9.2/images/x86_64/Rocky-9-GenericCloud-Base-9.2-20230513.0.x86_64.qcow2) [r9.2 Images repo](https://download.rockylinux.org/vault/rocky/9.2/images/x86_64/) | |
-| Rocky LTS 9.2 RealTime | kernel-rt-5.14.0-284.30.1.rt14.315.el9_2 | [ciqlts9_2-rt](https://github.com/ctrliq/kernel-src-tree/tree/ciqlts9_2-rt) |  [r9.2 x86_64 qcow2](https://download.rockylinux.org/vault/rocky/9.2/images/x86_64/Rocky-9-GenericCloud-Base-9.2-20230513.0.x86_64.qcow2) [r9.2 Images repo](https://download.rockylinux.org/vault/rocky/9.2/images/x86_64/) | You'll have to enable RT kernel inside the VM |
-| FIPS 9 Compliant | `kernel-5.14.0-284.30.1.el9_2` | [fips-9-compliant/5.14.0-284.30.1](https://github.com/ctrliq/kernel-src-tree/tree/fips-9-compliant/5.14.0-284.30.1) |[r9.2 x86_64 qcow2](https://download.rockylinux.org/vault/rocky/9.2/images/x86_64/Rocky-9-GenericCloud-Base-9.2-20230513.0.x86_64.qcow2) [r9.2 Images repo](https://download.rockylinux.org/vault/rocky/9.2/images/x86_64/) | Note: There are no public repos for this kernel |
+| Rocky LTS 8.8 | `kernel-4.18.0-477.27.1.el8_8` | [ciqlts8_8](https://github.com/ctrliq/kernel-src-tree/tree/ciqlts8_8) | [r8.8 x86_64 qcow2](https://download.rockylinux.org/vault/rocky/8.8/images/x86_64/Rocky-8-GenericCloud-Base-8.8-20230518.0.x86_64.qcow2)<br>[r8.8 images repo](https://download.rockylinux.org/vault/rocky/8.8/images/x86_64/) | You'll have to enable RT kernel inside the VM |
+| Rocky LTS 8.8 RealTime | `kernel-rt-4.18.0-477.27.1.rt7.290.el8_8` |  [ciqlts8_8-rt](https://github.com/ctrliq/kernel-src-tree/tree/ciqlts8_8-rt) | [r8.8 x86_64 qcow2](https://download.rockylinux.org/vault/rocky/8.8/images/x86_64/Rocky-8-GenericCloud-Base-8.8-20230518.0.x86_64.qcow2)<br>[r8.8 image repo](https://download.rockylinux.org/vault/rocky/8.8/images/x86_64/) | You'll have to enable RT kernel inside the VM | 
+| Rocky LTS 9.2 | `kernel-5.14.0-284.30.1.el9_2` | [ciqlts9_2](https://github.com/ctrliq/kernel-src-tree/tree/ciqlts9_2) | [r9.2 x86_64 qcow2](https://download.rockylinux.org/vault/rocky/9.2/images/x86_64/Rocky-9-GenericCloud-Base-9.2-20230513.0.x86_64.qcow2)<br>[r9.2 Images repo](https://download.rockylinux.org/vault/rocky/9.2/images/x86_64/) | |
+| Rocky LTS 9.2 RealTime | kernel-rt-5.14.0-284.30.1.rt14.315.el9_2 | [ciqlts9_2-rt](https://github.com/ctrliq/kernel-src-tree/tree/ciqlts9_2-rt) |  [r9.2 x86_64 qcow2](https://download.rockylinux.org/vault/rocky/9.2/images/x86_64/Rocky-9-GenericCloud-Base-9.2-20230513.0.x86_64.qcow2)<br>[r9.2 Images repo](https://download.rockylinux.org/vault/rocky/9.2/images/x86_64/) | You'll have to enable RT kernel inside the VM |
+| FIPS 9 Compliant | `kernel-5.14.0-284.30.1.el9_2` | [fips-9-compliant/5.14.0-284.30.1](https://github.com/ctrliq/kernel-src-tree/tree/fips-9-compliant/5.14.0-284.30.1) |[r9.2 x86_64 qcow2](https://download.rockylinux.org/vault/rocky/9.2/images/x86_64/Rocky-9-GenericCloud-Base-9.2-20230513.0.x86_64.qcow2)<br>[r9.2 Images repo](https://download.rockylinux.org/vault/rocky/9.2/images/x86_64/) | Note: There are no public repos for this kernel |
+| Rocky LTS 9.4 | `kernel-5.14.0-427.42.1.el9_4` | [ciqlts9_4](https://github.com/ctrliq/kernel-src-tree/tree/ciqlts9_4) | [r9.4 x86_64 qcow2](https://dl.rockylinux.org/vault/rocky/9.4/images/x86_64/Rocky-9-GenericCloud-Base-9.4-20240609.1.x86_64.qcow2)<br>[r9.4 Images Repo](https://dl.rockylinux.org/vault/rocky/9.4/images/x86_64/) |Starting with 9.4 the RealTime kernel is fully integrated and produced by the SPEC file|
 
 ### PIN Image to Vault or LTS
 To make sure that the VM does accidentally update beyond what is expected for the development of a forked version the developer needs to PIN the repo to a VAULT or LTS.  This will ensure that on any accidental `dnf update` that the developer does not have to rebuild their development / test VM.
