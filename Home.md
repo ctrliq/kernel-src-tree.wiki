@@ -37,6 +37,10 @@ This is for cherry-picking a commit for CVE-2024-1234 that is associated to tick
 ```
 $ python3 ../kernel-src-tree-tools/ciq-cherry-pick.py --ticket "VULN-168" --ciq-tag "cve CVE-2022-3565" 2568a7e0832ee30b0a351016d03062ab4e0e0a3f
 ```
+> [!WARNING]
+> **Please use the 40character SHA value** 
+> 
+> Issue created to take care of this automatically: https://github.com/ctrliq/kernel-src-tree-tools/issues/7
 
 
 ### Original Background and explanation
